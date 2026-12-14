@@ -1,0 +1,13 @@
+.git
+.gitignore
+.github
+.env
+.env.*
+node_modules
+dist
+coverage
+*.log
+Dockerfile
+docker-compose.yml
+DOCKERHUB.md
+README.md
