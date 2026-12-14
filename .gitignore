@@ -28,3 +28,11 @@ Thumbs.db
 *.swo
 .idea/
 .vscode/
+
+# Node.js / Frontend (apps/site-portifolio)
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.log
+*.local
