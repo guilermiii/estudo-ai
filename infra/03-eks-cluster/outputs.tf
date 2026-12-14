@@ -32,3 +32,8 @@ output "oidc_provider_url" {
   description = "URL do issuer OIDC do cluster EKS"
   value       = aws_iam_openid_connect_provider.this.url
 }
+
+output "ecr_repository_urls" {
+  description = "Mapa de URLs dos repositórios Amazon ECR provisionados para workloads"
+  value       = { for key, repo in aws_ecr_repository.this : key => repo.repository_url }
+}
