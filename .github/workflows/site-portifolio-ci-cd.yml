@@ -1,0 +1,191 @@
+name: Site Portifolio — CI/CD & Multi-Arch Publish
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/site-portifolio/**'
+      - '.github/workflows/site-portifolio-ci-cd.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/site-portifolio/**'
+      - '.github/workflows/site-portifolio-ci-cd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-portifolio-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & Automated Tests (Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/site-portifolio
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: apps/site-portifolio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate TypeScript & Build Bundle
+        run: npm run build
+
+      - name: Run Test Suite (Vitest)
+        run: npm test
+
+  security-and-docker-validate:
+    name: Docker Multi-Arch Build & Trivy Scan
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Validate Multi-Arch Build (linux/amd64, linux/arm64)
+        uses: docker/build-push-action@v7
+        with:
+          context: ./apps/site-portifolio
+          file: ./apps/site-portifolio/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Local Image for Security & Functional Checks
+        uses: docker/build-push-action@v7
+        with:
+          context: ./apps/site-portifolio
+          file: ./apps/site-portifolio/Dockerfile
+          load: true
+          tags: site-portifolio:ci
+
+      - name: Run Trivy Dockerfile & Image Scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: 'site-portifolio:ci'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'HIGH,CRITICAL'
+
+      - name: Functional Hardened Container Smoke Test
+        run: |
+          docker run -d --name site-portifolio-ci \
+            --read-only \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges:true \
+            --tmpfs /tmp \
+            --tmpfs /var/cache/nginx \
+            -p 18080:8080 \
+            site-portifolio:ci
+          trap 'docker kill site-portifolio-ci 2>/dev/null || true; docker rm -f site-portifolio-ci 2>/dev/null || true' EXIT
+          sleep 3
+          test "$(docker exec site-portifolio-ci id -u)" -ne 0
+          curl -fsS http://127.0.0.1:18080/healthz | grep -q "OK"
+          curl -fsS -o /dev/null http://127.0.0.1:18080/
+
+  docker-publish:
+    name: Publish Multi-Arch Image to Docker Hub
+    needs: security-and-docker-validate
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Sanitize Docker Hub Credentials & Image Name
+        id: docker_prep
+        run: |
+          RAW_USER="${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME || 'devguina' }}"
+          CLEAN_USER=$(echo "$RAW_USER" | tr -d '[:space:]')
+          if [ -z "$CLEAN_USER" ]; then
+            CLEAN_USER="devguina"
+          fi
+          echo "username=${CLEAN_USER}" >> "$GITHUB_OUTPUT"
+          echo "image=${CLEAN_USER}/site-portifolio" >> "$GITHUB_OUTPUT"
+
+      - name: Check Docker Hub Secret Availability
+        id: check_secret
+        env:
+          DOCKER_SECRET: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+        run: |
+          if [ -n "$DOCKER_SECRET" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping Docker Hub publish: DOCKERHUB_TOKEN/DOCKER_PASSWORD secret not configured."
+          fi
+
+      - name: Log in to Docker Hub
+        if: steps.check_secret.outputs.enabled == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ steps.docker_prep.outputs.username }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+
+      - name: Extract Docker metadata
+        if: steps.check_secret.outputs.enabled == 'true'
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.docker_prep.outputs.image }}
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,format=short
+
+      - name: Build and Push Multi-Arch Docker Image
+        if: steps.check_secret.outputs.enabled == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./apps/site-portifolio
+          file: ./apps/site-portifolio/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Update Docker Hub Description & Overview
+        if: steps.check_secret.outputs.enabled == 'true'
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ steps.docker_prep.outputs.username }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKER_PASSWORD }}
+          repository: ${{ steps.docker_prep.outputs.image }}
+          readme-filepath: ./apps/site-portifolio/DOCKERHUB.md
+          short-description: "High-performance, multi-arch (ARM64/AMD64) SRE & DevOps Portfolio on hardened unprivileged Nginx Alpine."
