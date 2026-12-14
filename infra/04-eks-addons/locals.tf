@@ -15,13 +15,15 @@ locals {
   vpc_id          = data.terraform_remote_state.networking.outputs.vpc_id
   route53_zone_id = data.terraform_remote_state.security_edge.outputs.route53_zone_id
 
-  cluster_name      = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_name
-  cluster_arn       = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_arn
-  cluster_endpoint  = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_endpoint
-  cluster_ca_data   = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_certificate_authority_data
-  oidc_provider_arn = data.terraform_remote_state.eks_cluster.outputs.oidc_provider_arn
-  oidc_provider_url = data.terraform_remote_state.eks_cluster.outputs.oidc_provider_url
-  oidc_issuer_host  = replace(local.oidc_provider_url, "https://", "")
+  cluster_name                = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_name
+  cluster_arn                 = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_arn
+  cluster_endpoint            = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_endpoint
+  cluster_ca_data             = data.terraform_remote_state.eks_cluster.outputs.eks_cluster_certificate_authority_data
+  oidc_provider_arn           = data.terraform_remote_state.eks_cluster.outputs.oidc_provider_arn
+  oidc_provider_url           = data.terraform_remote_state.eks_cluster.outputs.oidc_provider_url
+  oidc_issuer_host            = replace(local.oidc_provider_url, "https://", "")
+  eks_admin_access_key_id     = data.terraform_remote_state.eks_cluster.outputs.eks_admin_access_key_id
+  eks_admin_secret_access_key = data.terraform_remote_state.eks_cluster.outputs.eks_admin_secret_access_key
 
   karpenter_interruption_events = {
     scheduled_change = {

@@ -34,9 +34,6 @@ variable "eks_addons" {
     vpc_cni = object({
       addon_version = string
     })
-    metrics_server = object({
-      addon_version = string
-    })
     ebs_csi = object({
       addon_version = string
     })
@@ -50,6 +47,7 @@ variable "eks_addons" {
 variable "helm_charts" {
   description = "Configurações dos Helm charts gerenciados no cluster EKS"
   type = object({
+    wait_for_ready = bool
     aws_load_balancer_controller = object({
       chart_version = string
       namespace     = string
@@ -66,6 +64,11 @@ variable "helm_charts" {
       namespace                 = string
       replicas                  = number
       message_retention_seconds = number
+    })
+    metrics_server = object({
+      enabled       = bool
+      chart_version = string
+      namespace     = string
     })
     prometheus_node_exporter = object({
       chart_version = string

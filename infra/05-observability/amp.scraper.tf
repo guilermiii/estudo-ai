@@ -1,4 +1,6 @@
 resource "aws_prometheus_scraper" "this" {
+  count = var.amp.enabled ? 1 : 0
+
   alias = var.amp.scraper_alias
 
   source {
@@ -11,7 +13,7 @@ resource "aws_prometheus_scraper" "this" {
 
   destination {
     amp {
-      workspace_arn = aws_prometheus_workspace.this.arn
+      workspace_arn = aws_prometheus_workspace.this[0].arn
     }
   }
 
@@ -110,8 +112,10 @@ resource "aws_prometheus_scraper" "this" {
 }
 
 resource "aws_eks_access_entry" "prometheus_scraper" {
+  count = var.amp.enabled ? 1 : 0
+
   cluster_name  = local.eks_cluster_name
-  principal_arn = aws_prometheus_scraper.this.role_arn
+  principal_arn = aws_prometheus_scraper.this[0].role_arn
   type          = "STANDARD"
 
   tags = {
@@ -120,8 +124,10 @@ resource "aws_eks_access_entry" "prometheus_scraper" {
 }
 
 resource "aws_eks_access_policy_association" "prometheus_scraper" {
+  count = var.amp.enabled ? 1 : 0
+
   cluster_name  = local.eks_cluster_name
-  principal_arn = aws_prometheus_scraper.this.role_arn
+  principal_arn = aws_prometheus_scraper.this[0].role_arn
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminViewPolicy"
 
   access_scope {

@@ -1,4 +1,6 @@
 resource "aws_grafana_workspace" "this" {
+  count = var.amg.enabled ? 1 : 0
+
   name                     = var.amg.workspace_name
   description              = var.amg.description
   account_access_type      = var.amg.account_access_type
