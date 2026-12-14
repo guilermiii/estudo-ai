@@ -53,3 +53,13 @@ access_entries = {
     access_scope_namespaces = []
   }
 }
+
+ecr_repositories = {
+  site_portifolio = {
+    name                 = "site-portifolio"
+    image_tag_mutability = "IMMUTABLE"
+    scan_on_push         = true
+    force_delete         = false
+    max_image_count      = 10
+  }
+}
