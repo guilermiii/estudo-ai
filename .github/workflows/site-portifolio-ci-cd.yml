@@ -84,7 +84,7 @@ jobs:
           tags: site-portifolio:ci
 
       - name: Run Trivy Dockerfile & Image Scan
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: 'site-portifolio:ci'
           format: 'table'
