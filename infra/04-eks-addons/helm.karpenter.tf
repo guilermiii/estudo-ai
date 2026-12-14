@@ -468,6 +468,7 @@ resource "helm_release" "karpenter" {
   chart      = "karpenter"
   version    = var.helm_charts.karpenter.chart_version
   namespace  = var.helm_charts.karpenter.namespace
+  wait       = var.helm_charts.wait_for_ready
 
   set = [
     {

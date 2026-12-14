@@ -6,13 +6,16 @@ project = {
 }
 
 remote_state = {
-  bucket          = "eks-devopsnanuvem-terraform-state"
+  bucket          = "eks-platform-terraform-state"
   region          = "us-east-1"
-  networking_key  = "eks-platform/01-networking/terraform.tfstate"
-  eks_cluster_key = "eks-platform/03-eks-cluster/terraform.tfstate"
+  networking_key  = "01-networking/terraform.tfstate"
+  eks_cluster_key = "03-eks-cluster/terraform.tfstate"
 }
 
+# Nota Floci 2.6.0: AMP não implementa DescribeLoggingConfiguration nem CreateScraper
+# e Amazon Managed Grafana (AMG) não existe no emulador. Defina enabled = true na AWS real.
 amp = {
+  enabled         = false
   workspace_alias = "eks-platform-prod-amp"
   scraper_alias   = "eks-platform-prod-scraper"
   scrape_interval = "30s"
@@ -20,6 +23,7 @@ amp = {
 }
 
 amg = {
+  enabled                  = false
   workspace_name           = "eks-platform-prod-grafana"
   description              = "Amazon Managed Grafana workspace para observabilidade da plataforma EKS"
   grafana_version          = "12.4"

@@ -23,6 +23,7 @@ variable "remote_state" {
 variable "amp" {
   description = "Configurações do Amazon Managed Service for Prometheus (AMP) e Managed Scraper"
   type = object({
+    enabled         = bool
     workspace_alias = string
     scraper_alias   = string
     scrape_interval = string
@@ -34,6 +35,7 @@ variable "amp" {
 variable "amg" {
   description = "Configurações do workspace Amazon Managed Grafana (AMG)"
   type = object({
+    enabled                  = bool
     workspace_name           = string
     description              = string
     grafana_version          = string

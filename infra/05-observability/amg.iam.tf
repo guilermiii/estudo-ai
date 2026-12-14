@@ -21,6 +21,8 @@ resource "aws_iam_role" "grafana" {
 }
 
 data "aws_iam_policy_document" "grafana_amp" {
+  count = var.amp.enabled ? 1 : 0
+
   statement {
     sid    = "AllowListPrometheusWorkspaces"
     effect = "Allow"
@@ -40,14 +42,16 @@ data "aws_iam_policy_document" "grafana_amp" {
       "aps:GetSeries",
       "aps:GetMetricMetadata"
     ]
-    resources = [aws_prometheus_workspace.this.arn]
+    resources = [aws_prometheus_workspace.this[0].arn]
   }
 }
 
 resource "aws_iam_role_policy" "grafana_amp" {
+  count = var.amp.enabled ? 1 : 0
+
   name   = "${local.name_prefix}-amg-amp-read"
   role   = aws_iam_role.grafana.id
-  policy = data.aws_iam_policy_document.grafana_amp.json
+  policy = data.aws_iam_policy_document.grafana_amp[0].json
 }
 
 data "aws_iam_policy_document" "grafana_cloudwatch" {

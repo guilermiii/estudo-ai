@@ -1,11 +1,14 @@
-resource "aws_eks_addon" "metrics_server" {
-  cluster_name                = local.cluster_name
-  addon_name                  = "metrics-server"
-  addon_version               = var.eks_addons.metrics_server.addon_version
-  resolve_conflicts_on_create = "OVERWRITE"
-  resolve_conflicts_on_update = "PRESERVE"
+# Nota: o catálogo EKS do Floci não inclui o add-on gerenciado "metrics-server",
+# e o k3s embutido já provê o metrics-server em kube-system.
+resource "helm_release" "metrics_server" {
+  count = var.helm_charts.metrics_server.enabled ? 1 : 0
 
-  tags = {
-    Name = "${local.cluster_name}-metrics-server"
-  }
+  name       = "metrics-server"
+  repository = "https://kubernetes-sigs.github.io/metrics-server/"
+  chart      = "metrics-server"
+  version    = var.helm_charts.metrics_server.chart_version
+  namespace  = var.helm_charts.metrics_server.namespace
+  wait       = var.helm_charts.wait_for_ready
+
+  depends_on = [aws_eks_addon.vpc_cni]
 }

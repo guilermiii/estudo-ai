@@ -37,3 +37,14 @@ output "ecr_repository_urls" {
   description = "Mapa de URLs dos repositórios Amazon ECR provisionados para workloads"
   value       = { for key, repo in aws_ecr_repository.this : key => repo.repository_url }
 }
+
+output "eks_admin_access_key_id" {
+  description = "Access Key ID do usuário IAM administrativo para autenticação via aws eks get-token"
+  value       = aws_iam_access_key.eks_admin.id
+}
+
+output "eks_admin_secret_access_key" {
+  description = "Secret Access Key do usuário IAM administrativo para autenticação via aws eks get-token"
+  value       = aws_iam_access_key.eks_admin.secret
+  sensitive   = true
+}
