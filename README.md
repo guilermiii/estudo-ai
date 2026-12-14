@@ -46,6 +46,7 @@ Todo o ciclo de desenvolvimento, validação local e entrega no GitHub é orques
   - [`floci`](.agents/skills/floci/SKILL.md) — operação, troubleshooting e consulta de cobertura dos emuladores locais Floci (AWS, GCP, Azure, OCI).
   - [`terraform-deploy`](.agents/skills/terraform-deploy/SKILL.md) — runbook multi-stack (`fmt` → `init` → `validate` → `plan` → `apply`).
   - [`dockerfile-builder`](.agents/skills/dockerfile-builder/SKILL.md) — criação de Dockerfiles multi-stage, multi-arch (`amd64`/`arm64`), rootless, com varredura Trivy e smoke test.
+  - [`docker-build-push`](.agents/skills/docker-build-push/SKILL.md) — build multi-arch, gate Trivy, smoke test, SBOM/Provenance (SLSA), push em registries e preenchimento/sincronização do README da imagem.
   - [`github-workflow`](.agents/skills/github-workflow/SKILL.md) — fluxo GitFlow completo com Conventional Commits, PRs e tags SemVer.
   - [`image-generator`](.agents/skills/image-generator/SKILL.md) — geração de diagramas estáticos modernos em estilo canvas.
   - [`modern-web-guidance`](.agents/skills/modern-web-guidance/SKILL.md) — guias modernos de HTML, CSS, acessibilidade e Web APIs.
