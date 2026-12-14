@@ -8,6 +8,8 @@ resource "aws_eks_access_entry" "this" {
   tags = {
     Name = "${var.eks.name}-access-${each.key}"
   }
+
+  depends_on = [aws_iam_role.platform_admin]
 }
 
 resource "aws_eks_access_policy_association" "this" {

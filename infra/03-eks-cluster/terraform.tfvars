@@ -12,9 +12,9 @@ project = {
 }
 
 remote_state = {
-  bucket         = "devopsnanuvem-eks-terraform-state"
+  bucket         = "eks-platform-terraform-state"
   region         = "us-east-1"
-  networking_key = "eks-platform/01-networking/terraform.tfstate"
+  networking_key = "01-networking/terraform.tfstate"
 }
 
 eks = {
@@ -46,7 +46,7 @@ node_group = {
 
 access_entries = {
   platform_admin = {
-    principal_arn           = "arn:aws:iam::123456789012:role/platform-admin"
+    principal_arn           = "arn:aws:iam::000000000000:role/platform-admin"
     type                    = "STANDARD"
     policy_arn              = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
     access_scope_type       = "cluster"

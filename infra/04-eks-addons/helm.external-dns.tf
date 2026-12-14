@@ -72,6 +72,7 @@ resource "helm_release" "external_dns" {
   chart      = "external-dns"
   version    = var.helm_charts.external_dns.chart_version
   namespace  = var.helm_charts.external_dns.namespace
+  wait       = var.helm_charts.wait_for_ready
 
   set = [
     {

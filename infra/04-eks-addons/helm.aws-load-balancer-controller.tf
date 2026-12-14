@@ -328,6 +328,7 @@ resource "helm_release" "aws_load_balancer_controller" {
   chart      = "aws-load-balancer-controller"
   version    = var.helm_charts.aws_load_balancer_controller.chart_version
   namespace  = var.helm_charts.aws_load_balancer_controller.namespace
+  wait       = var.helm_charts.wait_for_ready
 
   set = [
     {
