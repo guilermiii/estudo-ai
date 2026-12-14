@@ -70,3 +70,15 @@ variable "access_entries" {
   }))
   nullable = false
 }
+
+variable "ecr_repositories" {
+  description = "Mapa de repositórios Amazon ECR para imagens de workloads implantados no cluster"
+  type = map(object({
+    name                 = string
+    image_tag_mutability = string
+    scan_on_push         = bool
+    force_delete         = bool
+    max_image_count      = number
+  }))
+  nullable = false
+}
